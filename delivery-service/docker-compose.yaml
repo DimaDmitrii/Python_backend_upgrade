@@ -1,0 +1,75 @@
+services:
+  api:
+    env_file:
+      - ".env"
+    build: 
+      context: ./delivery_service
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis
+      - rabbitmq
+
+  worker:
+    build: 
+      context: ./delivery_service
+    command: celery -A delivery_service worker -l info
+    environment:
+      - DJANGO_SETTINGS_MODULE=delivery_service.settings
+    env_file:
+      - ".env"
+    depends_on:
+      - postgres
+      - redis
+      - rabbitmq
+      - api
+
+  beat:
+    build: 
+      context: ./delivery_service
+    command: celery -A delivery_service beat -l info
+    environment:
+      - DJANGO_SETTINGS_MODULE=delivery_service.settings
+    env_file:
+      - ".env"
+    depends_on:
+      - rabbitmq
+      - redis
+      - api
+
+  postgres:
+    env_file:
+      - ".env"
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "${DB_PORT}:5432"
+
+  redis:
+    image: redis:7
+    container_name: redis
+    restart: always
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"    # для Celery
+      - "15672:15672"  # Web UI
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+volumes:
+  rabbitmq_data:
+  redis_data:

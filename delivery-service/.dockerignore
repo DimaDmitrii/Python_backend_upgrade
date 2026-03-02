@@ -1,0 +1,40 @@
+# Python/Django
+*.pyc
+__pycache__
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-*
+*.mo
+*.pot
+*.cover
+*.egg
+*.egg-info/
+.coverage
+.pytest_cache/
+
+# Виртуальное окружение
+# env/
+venv/
+.venv/
+
+# Системные и временные файлы
+.DS_Store
+.vscode/
+
+# Контроль версий
+.git
+.gitignore
+
+# Артефакты сборки и кэш
+htmlcov/
+.tox/
+.nox/
+pip-log.txt
+pip-delete-this-directory.txt
+dist/
+build/
+
+# Статические файлы, если они собираются локально
+# staticfiles/ 
+# mediafiles/
